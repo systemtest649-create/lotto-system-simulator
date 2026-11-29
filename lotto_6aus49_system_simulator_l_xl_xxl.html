@@ -1,0 +1,2868 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lotto 6aus49 System-Simulator (L, XL & XXL)</title>
+  <style>
+    :root {
+      --bg-page: #f1f5f9;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --navy-950: #0f172a;
+      --navy-900: #1e293b;
+      --blue-950: #172554;
+      --blue-800: #1e40af;
+      --yellow-400: #facc15;
+      --amber-400: #fbbf24;
+      --amber-500: #f59e0b;
+      --emerald-600: #059669;
+      --emerald-500: #10b981;
+      --emerald-50: #ecfdf5;
+      --red-600: #dc2626;
+      --rose-600: #e11d48;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --border: #cbd5e1;
+      --border-light: #e2e8f0;
+      --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.45;
+      padding-bottom: 48px;
+    }
+
+    .container {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    /* HEADER */
+    .app-header {
+      background: linear-gradient(135deg, #fbbf24 0%, #facc15 55%, #fde047 100%);
+      color: var(--navy-950);
+      border-bottom: 2px solid rgba(180, 83, 9, 0.25);
+      box-shadow: var(--shadow-sm);
+      padding: 18px 0;
+      margin-bottom: 22px;
+    }
+
+    .header-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .lotto-logo {
+      background: var(--red-600);
+      color: #fff;
+      font-weight: 900;
+      padding: 8px 12px;
+      border-radius: 14px;
+      border: 2px solid #991b1b;
+      text-align: center;
+      line-height: 1.1;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .lotto-logo span {
+      display: block;
+      font-size: 11px;
+      color: #fde047;
+      font-weight: 800;
+    }
+
+    .brand-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+
+    .badge-dark {
+      background: var(--navy-950);
+      color: var(--yellow-400);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 9px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .badge-light {
+      background: rgba(255, 255, 255, 0.78);
+      color: var(--navy-950);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    .brand h1 {
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+    }
+
+    .brand p {
+      font-size: 13px;
+      color: rgba(15, 23, 42, 0.85);
+      font-weight: 500;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* BUTTONS */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 9px 14px;
+      border-radius: 11px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-family: inherit;
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-white {
+      background: #fff;
+      color: var(--navy-950);
+      border-color: rgba(15, 23, 42, 0.15);
+      box-shadow: var(--shadow-sm);
+    }
+    .btn-white:hover:not(:disabled) {
+      background: #f8fafc;
+    }
+
+    .btn-dark {
+      background: var(--navy-950);
+      color: var(--yellow-400);
+    }
+    .btn-dark:hover:not(:disabled) {
+      background: var(--navy-900);
+    }
+
+    .btn-yellow {
+      background: var(--yellow-400);
+      color: var(--navy-950);
+      font-weight: 800;
+      box-shadow: var(--shadow-sm);
+    }
+    .btn-yellow:hover:not(:disabled) {
+      background: #fde047;
+    }
+
+    .btn-emerald {
+      background: var(--emerald-600);
+      color: #fff;
+      font-weight: 800;
+      box-shadow: var(--shadow-sm);
+    }
+    .btn-emerald:hover:not(:disabled) {
+      background: #047857;
+    }
+
+    .btn-blue {
+      background: var(--blue-950);
+      color: #fff;
+    }
+    .btn-blue:hover:not(:disabled) {
+      background: var(--blue-800);
+    }
+
+    .btn-danger {
+      background: #ffe4e6;
+      color: #be123c;
+      border-color: #fecdd3;
+    }
+    .btn-danger:hover:not(:disabled) {
+      background: #fecdd3;
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 12px;
+      border-radius: 9px;
+    }
+
+    /* VIEW SWITCHER & KPI GRID */
+    .switcher-bar {
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: 16px;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--bg-page);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border-light);
+    }
+
+    .segmented button {
+      border: none;
+      background: transparent;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      border-radius: 9px;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .segmented button.active {
+      background: var(--navy-950);
+      color: var(--yellow-400);
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .kpi-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: 18px;
+      padding: 16px 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .kpi-label {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .kpi-value {
+      font-size: 24px;
+      font-weight: 900;
+      margin: 6px 0 4px;
+    }
+
+    .kpi-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .text-green { color: var(--emerald-600); }
+    .text-red { color: var(--rose-600); }
+
+    /* PANEL / SECTIONS */
+    .panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: 22px;
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+      margin-bottom: 24px;
+    }
+
+    .panel-header-dark {
+      background: var(--navy-950);
+      color: #fff;
+      padding: 18px 20px;
+    }
+
+    .panel-header-blue {
+      background: var(--blue-950);
+      color: #fff;
+      padding: 18px 20px;
+    }
+
+    .panel-title-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .phase-pill {
+      background: var(--yellow-400);
+      color: var(--navy-950);
+      font-size: 11px;
+      font-weight: 900;
+      padding: 3px 8px;
+      border-radius: 6px;
+      text-transform: uppercase;
+      margin-right: 8px;
+    }
+
+    .panel-header-dark h2,
+    .panel-header-blue h2 {
+      font-size: 18px;
+      font-weight: 800;
+      display: inline;
+    }
+
+    .panel-desc {
+      font-size: 13px;
+      color: #cbd5e1;
+      margin-top: 6px;
+    }
+
+    /* TICKET CONTROLS BAR */
+    .ticket-controls {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .count-selector {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.08);
+      padding: 6px 10px;
+      border-radius: 12px;
+    }
+
+    .count-selector span {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--yellow-400);
+      margin-right: 4px;
+    }
+
+    .count-btn {
+      min-width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: transparent;
+      color: #fff;
+      font-weight: 800;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .count-btn.active {
+      background: var(--yellow-400);
+      color: var(--navy-950);
+      border-color: var(--yellow-400);
+    }
+
+    .preset-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .preset-btn {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #f8fafc;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .preset-btn:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .legend-bar {
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border-light);
+      padding: 10px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .legend-items {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .dot {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      vertical-align: middle;
+      margin-right: 5px;
+    }
+    .dot-hit { background: var(--emerald-500); }
+    .dot-consec { background: #fef3c7; border: 2px solid var(--amber-500); }
+    .dot-end { background: #e0f2fe; border: 2px solid #0284c7; }
+
+    /* TICKETS GRID */
+    .tickets-grid {
+      padding: 20px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+      gap: 18px;
+      background: #f1f5f9;
+    }
+
+    @media (max-width: 440px) {
+      .tickets-grid {
+        grid-template-columns: 1fr;
+        padding: 12px;
+      }
+    }
+
+    .ticket-card {
+      background: #fff;
+      border: 2px solid var(--border-light);
+      border-radius: 20px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .ticket-card.winner {
+      border-color: var(--emerald-500);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+    }
+
+    .ticket-top {
+      background: linear-gradient(90deg, #fbbf24 0%, #facc15 60%, #fde047 100%);
+      padding: 11px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px solid rgba(180, 83, 9, 0.25);
+    }
+
+    .ticket-id-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mini-logo {
+      background: var(--red-600);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 900;
+      padding: 4px 6px;
+      border-radius: 7px;
+      line-height: 1.05;
+      text-align: center;
+    }
+
+    .mini-logo small {
+      display: block;
+      font-size: 8px;
+      color: #fde047;
+    }
+
+    .ticket-title {
+      font-weight: 900;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .sys-pill {
+      background: var(--navy-950);
+      color: var(--yellow-400);
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-weight: 800;
+    }
+
+    .custom-pill {
+      background: var(--emerald-600);
+      color: #fff;
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-weight: 800;
+    }
+
+    .ticket-sub {
+      font-size: 11px;
+      font-weight: 700;
+      color: rgba(15, 23, 42, 0.8);
+    }
+
+    .ticket-top-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .icon-btn {
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(15, 23, 42, 0.15);
+      color: var(--navy-950);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 5px 8px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .icon-btn:hover {
+      background: #fff;
+    }
+
+    .ticket-type-bar {
+      padding: 8px 14px;
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border-light);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 11px;
+    }
+
+    .type-tabs {
+      display: inline-flex;
+      gap: 4px;
+    }
+
+    .type-tab {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .type-tab.active {
+      background: var(--navy-950);
+      color: #fff;
+      border-color: var(--navy-950);
+    }
+
+    .ticket-body {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .block-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      border-radius: 12px;
+      padding: 8px 10px;
+    }
+
+    .block-label {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .balls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .ball {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--navy-950);
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ball.consec {
+      background: #fef3c7;
+      border-color: var(--amber-500);
+      color: #78350f;
+    }
+
+    .ball.ending {
+      background: #e0f2fe;
+      border-color: #0284c7;
+      color: #0c4a6e;
+    }
+
+    .ball.hit {
+      background: var(--emerald-500);
+      border-color: #047857;
+      color: #fff;
+      font-weight: 900;
+      transform: scale(1.06);
+    }
+
+    .block-hit-info {
+      margin-top: 6px;
+      font-size: 11px;
+      display: flex;
+      justify-content: space-between;
+      font-weight: 700;
+    }
+
+    .sz-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 6px;
+      border-top: 1px dashed var(--border);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .sz-ball {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 2px solid var(--red-600);
+      background: #fff;
+      color: var(--navy-950);
+      font-weight: 900;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .sz-ball.hit {
+      background: var(--emerald-600);
+      border-color: #065f46;
+      color: #fff;
+    }
+
+    .ticket-footer {
+      background: var(--navy-950);
+      color: #fff;
+      padding: 10px 14px;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* PHASE 2 TWO-COLUMN LAYOUT */
+    .phase2-grid {
+      display: grid;
+      grid-template-columns: 5fr 7fr;
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+
+    @media (max-width: 960px) {
+      .phase2-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .draw-input-body {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .selected-preview {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .preview-balls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+      margin-top: 8px;
+    }
+
+    .slot-ball {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 2px dashed var(--border);
+      background: #fff;
+      color: #94a3b8;
+      font-weight: 900;
+      font-size: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .slot-ball.filled {
+      border-style: solid;
+      border-color: var(--amber-500);
+      background: var(--yellow-400);
+      color: var(--navy-950);
+    }
+
+    .slot-ball.sz-slot {
+      border-color: #fca5a5;
+      color: #fca5a5;
+    }
+
+    .slot-ball.sz-slot.filled {
+      border-style: solid;
+      border-color: #991b1b;
+      background: var(--red-600);
+      color: #fff;
+    }
+
+    .number-grid-49 {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+    }
+
+    .num-btn {
+      height: 36px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-weight: 800;
+      font-size: 13px;
+      color: var(--navy-950);
+      cursor: pointer;
+    }
+
+    .num-btn:hover {
+      background: #f1f5f9;
+    }
+
+    .num-btn.selected {
+      background: var(--yellow-400);
+      border-color: #d97706;
+      box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.45);
+    }
+
+    .sz-grid-10 {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 5px;
+    }
+
+    .sz-num-btn {
+      height: 36px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .sz-num-btn.selected {
+      background: var(--red-600);
+      border-color: #991b1b;
+      color: #fff;
+    }
+
+    .direct-input-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .text-input {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-size: 13px;
+      font-family: inherit;
+    }
+
+    .error-box {
+      background: #ffe4e6;
+      border: 1px solid #fecdd3;
+      color: #be123c;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .draw-actions-footer {
+      padding: 16px 18px;
+      background: var(--bg-subtle);
+      border-top: 1px solid var(--border-light);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sim-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    /* TABLES */
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      text-align: left;
+    }
+
+    th {
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .text-right { text-align: right; }
+
+    tr.highlight-row {
+      background: var(--emerald-50);
+      font-weight: 700;
+    }
+
+    tr.selected-history-row {
+      background: #fef9c3;
+    }
+
+    tr.history-row {
+      cursor: pointer;
+    }
+    tr.history-row:hover {
+      background: #f8fafc;
+    }
+
+    .hit-pill {
+      background: var(--emerald-600);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .badge-win {
+      display: inline-block;
+      background: #dcfce7;
+      color: #166534;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 6px;
+      margin: 1px 2px;
+    }
+
+    /* MODALS */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: #fff;
+      border-radius: 22px;
+      max-width: 780px;
+      width: 100%;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: var(--shadow-md);
+    }
+
+    .modal-head {
+      background: var(--navy-950);
+      color: #fff;
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-body {
+      padding: 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .modal-foot {
+      padding: 14px 20px;
+      background: var(--bg-subtle);
+      border-top: 1px solid var(--border-light);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .editor-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .editor-tab {
+      padding: 6px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .editor-tab.active {
+      background: var(--navy-950);
+      color: var(--yellow-400);
+      border-color: var(--navy-950);
+    }
+
+    .field-selector-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .field-tab {
+      padding: 6px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .field-tab.active {
+      background: var(--blue-950);
+      color: #fff;
+      border-color: var(--blue-950);
+    }
+
+    .quotes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 10px;
+    }
+
+    .quote-item {
+      border: 1px solid var(--border-light);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+
+    .quote-item label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="app-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <div class="lotto-logo">
+          LOTTO
+          <span>6aus49</span>
+        </div>
+        <div>
+          <div class="brand-badges">
+            <span class="badge-dark">Tippgemeinschafts-Systeme</span>
+            <span class="badge-light">System L (1/14) • System XL (1/49) • System XXL (1/231)</span>
+          </div>
+          <h1>Lotto 6aus49 System-Simulator (L, XL &amp; XXL)</h1>
+          <p id="headerSubtitle">8 aktive Scheine × 5,00 € = 40,00 € pro Ziehung • Laufzeit: 104 Ziehungen</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" class="btn btn-white" id="btnOpenTables">📊 Gewinntabellen (DLTB)</button>
+        <button type="button" class="btn btn-white" id="btnOpenQuotes">⚙️ Quoten &amp; Laufzeit</button>
+        <button type="button" class="btn btn-white" id="btnCopyTickets">📋 Scheine kopieren</button>
+        <button type="button" class="btn btn-dark" id="btnFullReset">↺ Neu starten (8 Scheine &amp; 0 Zieh.)</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- VIEW SWITCHER -->
+    <div class="switcher-bar">
+      <div style="font-size: 13px; color: var(--text-muted);">
+        Gewinn-Anzeige: <strong id="viewModeLabel" style="color: var(--navy-950);">Dein System-Anteil (L: 1/14 • XL: 1/49 • XXL: 1/231 pro 5,00 € Schein)</strong>
+      </div>
+      <div class="segmented">
+        <button type="button" id="btnModeShare" class="active">Dein System-Anteil (5,00 € Schein)</button>
+        <button type="button" id="btnModePool">100 % Gesamt-Systemwert</button>
+      </div>
+    </div>
+
+    <!-- KPI CARDS -->
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Aktive Systeme &amp; Reihen</div>
+        <div class="kpi-value" id="kpiCombos">1.568 Reihen</div>
+        <div class="kpi-sub" id="kpiCombosSub">8 Scheine aktiv (8× XL) • 40,00 € / Ziehung</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label" id="kpiPlannedLabel">Geplanter Einsatz (104 Ziehungen)</div>
+        <div class="kpi-value" id="kpiPlannedCost">4.160,00 €</div>
+        <div class="kpi-sub" id="kpiCostPerDraw">8 Scheine × 5,00 € = 40,00 € pro Ziehung</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label" id="kpiWonLabel">Gewinn (0 / 104 Ziehungen)</div>
+        <div class="kpi-value text-green" id="kpiTotalWin">0,00 €</div>
+        <div class="kpi-sub" id="kpiAltWin">100 % Gesamt-Systemwert: 0,00 €</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Netto-Bilanz (Bisher)</div>
+        <div class="kpi-value" id="kpiBalance">0,00 €</div>
+        <div class="kpi-sub" id="kpiSpentSub">Bisheriger Einsatz: 0,00 € (0 Ziehungen)</div>
+      </div>
+    </section>
+
+    <!-- PHASE 1: SYSTEMSCHEINE -->
+    <section class="panel">
+      <div class="panel-header-dark">
+        <div class="panel-title-row">
+          <div>
+            <span class="phase-pill">Phase 1</span>
+            <h2 id="ticketsHeading">Deine Systemscheine (8 von max. 8 aktiv)</h2>
+            <p class="panel-desc">
+              Teste flexibel <strong>1 bis maximal 8 Scheine</strong> – einzeln oder gemischt als <strong>System L</strong> (2×6aus8, 1/14), <strong>System XL</strong> (4×6aus8 + 1×6aus9, 1/49) oder <strong>System XXL</strong> (1×6aus12, 1/231). Neue Scheine starten sauber bei 0 Ziehungen und werden erst nach deiner Freigabe in Phase 2 ausgewertet.
+            </p>
+          </div>
+
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px;">
+            <select id="selectAlgo" class="btn btn-white" style="padding: 8px 10px;">
+              <option value="algorithm">Lotto-Algorithmus (Paarungen)</option>
+              <option value="pure">Reiner Zufall (1–49)</option>
+            </select>
+            <label style="display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; background: rgba(255,255,255,0.1); padding: 8px 11px; border-radius: 10px; cursor: pointer;">
+              <input type="checkbox" id="chkProtectCustom" checked />
+              Eigene Scheine schützen
+            </label>
+            <button type="button" class="btn btn-white" id="btnOpenEditor">✏️ Eigene Scheine eingeben</button>
+            <button type="button" class="btn btn-yellow" id="btnRerollAll">🎲 Aktive Scheine neu würfeln</button>
+          </div>
+        </div>
+
+        <div class="ticket-controls">
+          <div class="count-selector">
+            <span>Anzahl Scheine (1–8):</span>
+            <button type="button" class="count-btn" id="btnCountMinus">−</button>
+            <div id="countButtonsWrap" style="display: inline-flex; gap: 4px;"></div>
+            <button type="button" class="count-btn" id="btnCountPlus">+</button>
+          </div>
+
+          <div class="preset-group">
+            <span style="font-size: 11px; color: #94a3b8; font-weight: 700;">Schnell-Setups:</span>
+            <button type="button" class="preset-btn" data-preset="1XXL">1× XXL</button>
+            <button type="button" class="preset-btn" data-preset="2XL">2× XL</button>
+            <button type="button" class="preset-btn" data-preset="MIX3">Mix (1×L + 1×XL + 1×XXL)</button>
+            <button type="button" class="preset-btn" data-preset="MIX8">Mix (3×L + 3×XL + 2×XXL)</button>
+            <button type="button" class="preset-btn" data-preset="8L">8× L</button>
+            <button type="button" class="preset-btn" data-preset="8XL">8× XL</button>
+            <button type="button" class="preset-btn" data-preset="8XXL">8× XXL</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="legend-bar">
+        <div class="legend-items">
+          <strong>Kugel-Legende:</strong>
+          <span><span class="dot dot-hit"></span>Treffer (ausgewählte Ziehung)</span>
+          <span><span class="dot dot-consec"></span>Nachbar-Paarung (z. B. 14–15)</span>
+          <span><span class="dot dot-end"></span>Endziffern-Paarung (z. B. 7–27)</span>
+        </div>
+        <div id="activeDrawBanner" style="font-weight: 800; color: var(--blue-800);">
+          Noch keine Ziehung ausgewertet – bereit für Ziehung #1
+        </div>
+      </div>
+
+      <div class="tickets-grid" id="ticketsGrid"></div>
+    </section>
+
+    <!-- PHASE 2: ZIEHUNG EINGEBEN & GEWINNAUSWERTUNG -->
+    <div class="phase2-grid">
+      <!-- LINKE SPALTE: ZIEHUNG EINGEBEN -->
+      <section class="panel" style="margin-bottom: 0; display: flex; flex-direction: column; justify-content: space-between;">
+        <div>
+          <div class="panel-header-blue">
+            <div class="panel-title-row">
+              <div>
+                <span class="phase-pill">Phase 2</span>
+                <h2>Ziehung eingeben</h2>
+              </div>
+              <span class="badge-dark" id="nextDrawBadge">Ziehung 1 / 104</span>
+            </div>
+            <p class="panel-desc">
+              6 Gewinnzahlen (1–49) und Superzahl (0–9) wählen oder mehrere Ziehungen im Format <code>01-07-24-37-38-40 / 0</code> einfügen.
+            </p>
+          </div>
+
+          <div class="draw-input-body">
+            <div style="display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between;">
+              <button type="button" class="btn btn-white btn-sm" id="btnFillRandomDraw">🎲 Zufallszahlen füllen</button>
+              <button type="button" class="btn btn-white btn-sm" id="btnOpenBulk">📋 Stapel-Import (mehrere Ziehungen)</button>
+            </div>
+
+            <div class="direct-input-row">
+              <input type="text" id="inputDirectDraw" class="text-input" placeholder="Direkteingabe: z.B. 01-07-24-37-38-40 / 0" />
+              <button type="button" class="btn btn-dark btn-sm" id="btnParseDirect">Übernehmen</button>
+            </div>
+
+            <div class="selected-preview">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <span style="font-size: 11px; font-weight: 800; text-transform: uppercase; color: var(--text-muted);" id="selectedCountLabel">
+                  Gewählte Ziehung (0/6 Zahlen + Superzahl):
+                </span>
+                <button type="button" id="btnClearDrawInput" style="background: none; border: none; color: var(--rose-600); font-size: 12px; font-weight: 800; cursor: pointer;">
+                  Zurücksetzen
+                </button>
+              </div>
+              <div class="preview-balls" id="previewBalls"></div>
+            </div>
+
+            <div>
+              <div style="font-size: 12px; font-weight: 800; margin-bottom: 6px;">1. Sechs Gewinnzahlen (1–49):</div>
+              <div class="number-grid-49" id="grid49"></div>
+            </div>
+
+            <div>
+              <div style="font-size: 12px; font-weight: 800; margin-bottom: 6px;">2. Superzahl (0–9):</div>
+              <div class="sz-grid-10" id="gridSZ"></div>
+            </div>
+
+            <div id="drawInputError" class="error-box" style="display: none;"></div>
+          </div>
+        </div>
+
+        <div class="draw-actions-footer">
+          <button type="button" class="btn btn-emerald" id="btnEvaluateDraw" disabled style="padding: 12px; font-size: 14px;">
+            + Ziehung #1 jetzt auswerten
+          </button>
+          <div class="sim-row">
+            <button type="button" class="btn btn-white btn-sm" id="btnSimOne">▶️ +1 Zufallsziehung</button>
+            <button type="button" class="btn btn-blue btn-sm" id="btnSimRest">⏩ Restliche 104 simulieren</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- RECHTE SPALTE: GEWINNAUSWERTUNG -->
+      <section class="panel" style="margin-bottom: 0;">
+        <div class="panel-header-dark" style="background: #fff; color: var(--navy-950); border-bottom: 1px solid var(--border-light);">
+          <div class="panel-title-row">
+            <div>
+              <h2 id="evalTitle" style="font-size: 18px;">Gewinnauswertung (ab 2 Richtige + Superzahl)</h2>
+              <p class="panel-desc" style="color: var(--text-muted);" id="evalSubtitle">
+                Exakte DLTB-Systemtabellen für 6aus8, 6aus9 und 6aus12
+              </p>
+            </div>
+            <div id="evalDrawBalls" style="display: flex; align-items: center; gap: 4px;"></div>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Klasse</th>
+                <th>Trefferbild</th>
+                <th class="text-right">100%-Quote</th>
+                <th class="text-right" id="colCurrentDraw">Aktuell</th>
+                <th class="text-right" id="colTotalDraws">Gesamt (0)</th>
+                <th class="text-right" id="colTotalMoney">Gewinn (Anteil)</th>
+              </tr>
+            </thead>
+            <tbody id="evalTableBody"></tbody>
+            <tfoot id="evalTableFoot"></tfoot>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- ZIEHUNGS-PROTOKOLL MIT MEHRFACHAUSWAHL -->
+    <section class="panel">
+      <div class="panel-header-dark" style="background: #fff; color: var(--navy-950); border-bottom: 1px solid var(--border-light);">
+        <div class="panel-title-row">
+          <div>
+            <h2 id="historyTitle" style="font-size: 18px;">Ziehungs-Protokoll (0 von 104 Ziehungen)</h2>
+            <p class="panel-desc" style="color: var(--text-muted);">
+              Jede Ziehung speichert ihr damaliges Schein-Set fest ab. Markiere einzelne oder mehrere Ziehungen per Checkbox zum gezielten Löschen oder klicke auf eine Zeile für Details.
+            </p>
+          </div>
+
+          <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+            <button type="button" class="btn btn-white btn-sm" id="btnSelectAllHistory" disabled>☑️ Alle auswählen</button>
+            <button type="button" class="btn btn-white btn-sm" id="btnDeselectAllHistory" disabled>☐ Auswahl aufheben</button>
+            <button type="button" class="btn btn-danger btn-sm" id="btnDeleteSelectedHistory" disabled>🗑️ Ausgewählte löschen (0)</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="table-wrap" style="max-height: 440px; overflow-y: auto;">
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 36px;"><input type="checkbox" id="chkMasterHistory" title="Alle auswählen / abwählen" /></th>
+              <th>Ziehung</th>
+              <th>Gezogene Zahlen + SZ</th>
+              <th>Schein-Set</th>
+              <th>Treffer über aktive Scheine</th>
+              <th class="text-right">Einsatz</th>
+              <th class="text-right" id="colHistWin">Gewinn (Anteil)</th>
+              <th class="text-right">Bilanz</th>
+              <th class="text-right">Aktion</th>
+            </tr>
+          </thead>
+          <tbody id="historyTableBody">
+            <tr>
+              <td colspan="9" style="text-align: center; padding: 28px; color: var(--text-muted);">
+                Noch keine Ziehungen protokolliert. Wähle oben in Phase 2 sechs Zahlen + Superzahl aus und klicke auf <strong>„+ Ziehung jetzt auswerten“</strong>.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL 1: EIGENE SCHEINE EINGEBEN -->
+  <div class="modal-backdrop" id="modalEditor">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 style="font-size: 16px; font-weight: 800;">✏️ Eigene Scheine &amp; Zahlen eingeben</h3>
+        <button type="button" class="btn btn-white btn-sm" id="btnCloseEditor">Schließen ✕</button>
+      </div>
+      <div class="modal-body">
+        <div>
+          <div style="font-size: 12px; font-weight: 800; margin-bottom: 6px;">Schein auswählen:</div>
+          <div class="editor-tabs" id="editorTicketTabs"></div>
+        </div>
+
+        <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; background: var(--bg-subtle); padding: 12px; border-radius: 12px; border: 1px solid var(--border-light);">
+          <div>
+            <label style="font-size: 11px; font-weight: 800; color: var(--text-muted); display: block; margin-bottom: 4px;">Systemtyp dieses Scheins:</label>
+            <div class="type-tabs" id="editorSystemTabs">
+              <button type="button" class="type-tab" data-sys="L">System L (2× 6aus8 | 1/14)</button>
+              <button type="button" class="type-tab" data-sys="XL">System XL (4× 6aus8 + 1× 6aus9 | 1/49)</button>
+              <button type="button" class="type-tab" data-sys="XXL">System XXL (1× 6aus12 | 1/231)</button>
+            </div>
+          </div>
+
+          <div>
+            <label style="font-size: 11px; font-weight: 800; color: var(--text-muted); display: block; margin-bottom: 4px;">Identische Superzahl (0–9):</label>
+            <div style="display: flex; gap: 4px;" id="editorSZButtons"></div>
+          </div>
+        </div>
+
+        <div>
+          <div style="font-size: 12px; font-weight: 800; margin-bottom: 6px;">Feld bearbeiten:</div>
+          <div class="field-selector-tabs" id="editorFieldTabs"></div>
+        </div>
+
+        <div style="display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center;">
+          <span style="font-size: 12px; font-weight: 800;" id="editorFieldStatus">Feld 1: 0 / 8 Zahlen gewählt</span>
+          <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+            <button type="button" class="btn btn-white btn-sm" id="btnEditorClearField">Feld leeren</button>
+            <button type="button" class="btn btn-white btn-sm" id="btnEditorFillRest">🎲 Restliche Zahlen auffüllen</button>
+            <button type="button" class="btn btn-white btn-sm" id="btnEditorSampleXL">📸 Screenshot-XL übernehmen</button>
+          </div>
+        </div>
+
+        <div class="direct-input-row">
+          <input type="text" id="inputEditorText" class="text-input" placeholder="Zahlen für aktuelles Feld per Text eingeben, z.B. 11, 29, 30, 31, 33, 35, 39, 49" />
+          <button type="button" class="btn btn-dark btn-sm" id="btnEditorApplyText">Text übernehmen</button>
+        </div>
+
+        <div class="number-grid-49" id="editorGrid49"></div>
+        <div id="editorError" class="error-box" style="display: none;"></div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-white" id="btnCancelEditor">Abbrechen</button>
+        <button type="button" class="btn btn-emerald" id="btnSaveEditor">💾 Eigene Scheine speichern (ab nächster Ziehung aktiv)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: DLTB GEWINNTABELLEN -->
+  <div class="modal-backdrop" id="modalTables">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 style="font-size: 16px; font-weight: 800;">📊 Offizielle DLTB-System-Gewinntabellen (6aus8, 6aus9 &amp; 6aus12)</h3>
+        <button type="button" class="btn btn-white btn-sm" id="btnCloseTables">Schließen ✕</button>
+      </div>
+      <div class="modal-body" id="tablesModalContent"></div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: QUOTEN & LAUFZEIT -->
+  <div class="modal-backdrop" id="modalQuotes">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 style="font-size: 16px; font-weight: 800;">⚙️ Durchschnittsquoten &amp; Laufzeit</h3>
+        <button type="button" class="btn btn-white btn-sm" id="btnCloseQuotes">Schließen ✕</button>
+      </div>
+      <div class="modal-body">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; background: var(--bg-subtle); padding: 12px; border-radius: 12px; border: 1px solid var(--border-light);">
+          <div>
+            <strong style="font-size: 13px;">Ziel-Laufzeit (Anzahl Ziehungen):</strong>
+            <div style="font-size: 12px; color: var(--text-muted);">Standard: 104 Ziehungen (1 Jahr Mittwoch + Samstag)</div>
+          </div>
+          <input type="number" id="inputMaxDraws" min="1" max="520" value="104" class="text-input" style="width: 110px; font-weight: 900; text-align: right;" />
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <strong style="font-size: 13px;">Richtquoten pro Gewinnklasse (100 % Gesamt-Systemwert in €):</strong>
+          <button type="button" class="btn btn-white btn-sm" id="btnResetQuotes">Standardquoten</button>
+        </div>
+
+        <div class="quotes-grid" id="quotesGrid"></div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-emerald" id="btnSaveQuotes">Übernehmen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 4: STAPEL-IMPORT ZIEHUNGEN -->
+  <div class="modal-backdrop" id="modalBulk">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 style="font-size: 16px; font-weight: 800;">📋 Mehrere Ziehungen gleichzeitig auswerten</h3>
+        <button type="button" class="btn btn-white btn-sm" id="btnCloseBulk">Schließen ✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size: 13px; color: var(--text-muted);">
+          Füge pro Zeile eine Ziehung ein (6 Gewinnzahlen 1–49 + Superzahl 0–9), z. B.:<br />
+          <code>01-07-24-37-38-40 / 0</code><br />
+          <code>10-22-35-36-46-48 / 09</code>
+        </p>
+        <textarea id="textareaBulk" rows="8" class="text-input" style="font-family: monospace;" placeholder="Ziehungsreihen hier einfügen..."></textarea>
+        <div id="bulkError" class="error-box" style="display: none;"></div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-white" id="btnCancelBulk">Abbrechen</button>
+        <button type="button" class="btn btn-emerald" id="btnRunBulk">Ziehungen auswerten</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. EXAKTE DLTB-SYSTEM-GEWINNTABELLEN & SYSTEMDEFINITIONEN
+    // =========================================================================
+    const SYSTEM_DEFS = {
+      L: {
+        code: 'L',
+        label: 'System L',
+        shortDesc: '2× 6aus8',
+        fullDesc: '2 × Vollsystem 6aus8 (56 Reihen)',
+        combos: 56,
+        shareDenom: 14,
+        shareText: '1 Anteil(e) von 14',
+        price: 5.0,
+        fields: [
+          { name: 'Feld 1 (6aus8)', size: 8 },
+          { name: 'Feld 2 (6aus8)', size: 8 }
+        ]
+      },
+      XL: {
+        code: 'XL',
+        label: 'System XL',
+        shortDesc: '4× 6aus8 + 1× 6aus9',
+        fullDesc: '4 × Vollsystem 6aus8 + 1 × Vollsystem 6aus9 (196 Reihen)',
+        combos: 196,
+        shareDenom: 49,
+        shareText: '1 Anteil(e) von 49',
+        price: 5.0,
+        fields: [
+          { name: 'Feld 1 (6aus8)', size: 8 },
+          { name: 'Feld 2 (6aus8)', size: 8 },
+          { name: 'Feld 3 (6aus8)', size: 8 },
+          { name: 'Feld 4 (6aus8)', size: 8 },
+          { name: 'Feld 5 (6aus9)', size: 9 }
+        ]
+      },
+      XXL: {
+        code: 'XXL',
+        label: 'System XXL',
+        shortDesc: '1× 6aus12',
+        fullDesc: '1 × Vollsystem 6aus12 (924 Reihen)',
+        combos: 924,
+        shareDenom: 231,
+        shareText: '1 Anteil(e) von 231',
+        price: 5.0,
+        fields: [
+          { name: 'Feld 1 (6aus12)', size: 12 }
+        ]
+      }
+    };
+
+    // Exakte DLTB-Gewinntabellen nach deinen Vorgaben (Klassen 1 bis 9)
+    const DLTB_TABLES = {
+      8: {
+        '6_true':  { 1: 1, 3: 12, 5: 15 },
+        '6_false': { 2: 1, 4: 12, 6: 15 },
+        '5_true':  { 3: 3, 5: 15, 7: 10 },
+        '5_false': { 4: 3, 6: 15, 8: 10 },
+        '4_true':  { 5: 6, 7: 16, 9: 6 },
+        '4_false': { 6: 6, 8: 16 },
+        '3_true':  { 7: 10, 9: 15 },
+        '3_false': { 8: 10 },
+        '2_true':  { 9: 15 }
+      },
+      9: {
+        '6_true':  { 1: 1, 3: 18, 5: 45, 7: 20 },
+        '6_false': { 2: 1, 4: 18, 6: 45, 8: 20 },
+        '5_true':  { 3: 4, 5: 30, 7: 40, 9: 10 },
+        '5_false': { 4: 4, 6: 30, 8: 40 },
+        '4_true':  { 5: 10, 7: 40, 9: 30 },
+        '4_false': { 6: 10, 8: 40 },
+        '3_true':  { 7: 20, 9: 45 },
+        '3_false': { 8: 20 },
+        '2_true':  { 9: 35 }
+      },
+      12: {
+        '6_true':  { 1: 1, 3: 36, 5: 225, 7: 400, 9: 225 },
+        '6_false': { 2: 1, 4: 36, 6: 225, 8: 400 },
+        '5_true':  { 3: 7, 5: 105, 7: 350, 9: 350 },
+        '5_false': { 4: 7, 6: 105, 8: 350 },
+        '4_true':  { 5: 28, 7: 224, 9: 420 },
+        '4_false': { 6: 28, 8: 224 },
+        '3_true':  { 7: 84, 9: 378 },
+        '3_false': { 8: 84 },
+        '2_true':  { 9: 210 }
+      }
+    };
+
+    const DEFAULT_QUOTES = {
+      1: 10000000.00,
+      2: 600000.00,
+      3: 14000.00,
+      4: 4500.00,
+      5: 195.00,
+      6: 52.00,
+      7: 22.50,
+      8: 11.50,
+      9: 6.00
+    };
+
+    const CLASS_NAMES = {
+      1: '6 Richtige + SZ',
+      2: '6 Richtige',
+      3: '5 Richtige + SZ',
+      4: '5 Richtige',
+      5: '4 Richtige + SZ',
+      6: '4 Richtige',
+      7: '3 Richtige + SZ',
+      8: '3 Richtige',
+      9: '2 Richtige + SZ'
+    };
+
+    function evaluateFieldDLTB(systemSize, hits, hasSZ) {
+      const res = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0, 8: 0, 9: 0 };
+      const table = DLTB_TABLES[systemSize];
+      if (!table || hits < 2) return res;
+      const key = `${hits}_${hasSZ ? 'true' : 'false'}`;
+      const row = table[key];
+      if (row) {
+        Object.keys(row).forEach((cls) => {
+          res[Number(cls)] = row[cls];
+        });
+      }
+      return res;
+    }
+
+    // =========================================================================
+    // 2. ZAHLENGENERATOR (LOTTO-ALGORITHMUS MIT PAARUNGEN & REINER ZUFALL)
+    // =========================================================================
+    function detectPatterns(nums) {
+      const sorted = [...nums].sort((a, b) => a - b);
+      const consec = new Set();
+      const endingsMap = {};
+      sorted.forEach((n, idx) => {
+        if (idx > 0 && n === sorted[idx - 1] + 1) {
+          consec.add(sorted[idx - 1]);
+          consec.add(n);
+        }
+        const e = n % 10;
+        if (!endingsMap[e]) endingsMap[e] = [];
+        endingsMap[e].push(n);
+      });
+      const endingSet = new Set();
+      Object.values(endingsMap).forEach((arr) => {
+        if (arr.length >= 2) arr.forEach((x) => endingSet.add(x));
+      });
+      return { consec, endingSet };
+    }
+
+    function generateNumbersBlock(count, mode) {
+      const set = new Set();
+      if (mode === 'pure') {
+        while (set.size < count) {
+          set.add(Math.floor(Math.random() * 49) + 1);
+        }
+      } else {
+        // 1) Nachbar-Paarung(en) einbauen
+        const pairCount = count >= 12 ? 2 : (Math.random() < 0.7 ? 1 : 2);
+        for (let p = 0; p < pairCount; p++) {
+          if (set.size <= count - 2) {
+            const base = Math.floor(Math.random() * 48) + 1;
+            set.add(base);
+            set.add(base + 1);
+          }
+        }
+        // 2) Endziffern-Paarung einbauen
+        if (set.size <= count - 2 && Math.random() < 0.78) {
+          const endDigit = Math.floor(Math.random() * 10);
+          const pool = [];
+          for (let n = 1; n <= 49; n++) {
+            if (n % 10 === endDigit && !set.has(n)) pool.push(n);
+          }
+          if (pool.length >= 2) {
+            pool.sort(() => Math.random() - 0.5);
+            set.add(pool[0]);
+            set.add(pool[1]);
+          }
+        }
+        // 3) Restliche Zahlen aus 1..49 ausgewogen auffüllen
+        let guard = 0;
+        while (set.size < count && guard < 500) {
+          guard++;
+          const cand = Math.floor(Math.random() * 49) + 1;
+          if (set.has(cand)) continue;
+          const dec = Math.floor((cand - 1) / 10);
+          let decCnt = 0;
+          set.forEach((x) => {
+            if (Math.floor((x - 1) / 10) === dec) decCnt++;
+          });
+          if (decCnt >= 4 && Math.random() < 0.75) continue;
+          set.add(cand);
+        }
+        while (set.size < count) {
+          set.add(Math.floor(Math.random() * 49) + 1);
+        }
+      }
+      return Array.from(set).sort((a, b) => a - b);
+    }
+
+    function createTicket(id, systemType = 'XL', mode = 'algorithm', isCustom = false) {
+      const def = SYSTEM_DEFS[systemType];
+      return {
+        id,
+        systemType,
+        isCustom,
+        superzahl: Math.floor(Math.random() * 10),
+        fields: def.fields.map((f) => ({
+          name: f.name,
+          size: f.size,
+          numbers: generateNumbersBlock(f.size, mode)
+        }))
+      };
+    }
+
+    function cloneTicketsSnapshot(ticketsList) {
+      return ticketsList.map((t) => ({
+        id: t.id,
+        systemType: t.systemType,
+        isCustom: t.isCustom,
+        superzahl: t.superzahl,
+        fields: t.fields.map((f) => ({
+          name: f.name,
+          size: f.size,
+          numbers: [...f.numbers]
+        }))
+      }));
+    }
+
+    // =========================================================================
+    // 3. ANWENDUNGSZUSTAND (START: 8 XL-SCHEINE & 0 ZIEHUNGEN)
+    // =========================================================================
+    let state = {
+      maxDraws: 104,
+      viewMode: 'share', // 'share' | 'pool'
+      algoMode: 'algorithm',
+      protectCustom: true,
+      quotes: { ...DEFAULT_QUOTES },
+      tickets: Array.from({ length: 8 }, (_, idx) => createTicket(idx + 1, 'XL', 'algorithm', false)),
+      currentBatchId: 1, // Zählt hoch, sobald Scheine neu gewürfelt/bearbeitet werden
+      drawInputNumbers: [],
+      drawInputSZ: null,
+      history: [], // Jeder Eintrag enthält unveränderlichen Snapshot von tickets & Ergebnissen
+      selectedHistoryDrawNum: null,
+      checkedHistoryDrawNums: new Set(),
+      // Editor-State
+      editorDraftTickets: [],
+      editorTicketIdx: 0,
+      editorFieldIdx: 0
+    };
+
+    const fmtEUR = (val) =>
+      new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR', minimumFractionDigits: 2 }).format(val);
+    const fmtInt = (val) => new Intl.NumberFormat('de-DE').format(val);
+    const pad2 = (n) => String(n).padStart(2, '0');
+
+    function bumpTicketBatch() {
+      // Erhöht die Generations-ID der Scheine, ohne jemals eine Ziehung auszulösen
+      state.currentBatchId += 1;
+    }
+
+    // =========================================================================
+    // 4. EXAKTE AUSWERTUNG EINER FREIGEGEBENEN ZIEHUNG
+    // =========================================================================
+    function evaluateDrawAgainstTickets(drawNumbers, drawSZ, drawNum, ticketsList, batchId) {
+      const drawSet = new Set(drawNumbers);
+      const totalClassCounts = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0, 8: 0, 9: 0 };
+      let totalPoolWin = 0;
+      let totalShareWin = 0;
+      let totalCost = 0;
+      let totalCombos = 0;
+
+      const snapshotTickets = cloneTicketsSnapshot(ticketsList);
+
+      const ticketResults = snapshotTickets.map((ticket) => {
+        const def = SYSTEM_DEFS[ticket.systemType];
+        totalCost += def.price;
+        totalCombos += def.combos;
+
+        const szMatch = ticket.superzahl === drawSZ;
+        const ticketClassCounts = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0, 8: 0, 9: 0 };
+        let ticketPoolWin = 0;
+
+        const fieldResults = ticket.fields.map((field) => {
+          const matched = field.numbers.filter((n) => drawSet.has(n));
+          const breakdown = evaluateFieldDLTB(field.size, matched.length, szMatch);
+          let fieldPoolWin = 0;
+
+          for (let c = 1; c <= 9; c++) {
+            const cnt = breakdown[c];
+            if (cnt > 0) {
+              ticketClassCounts[c] += cnt;
+              totalClassCounts[c] += cnt;
+              fieldPoolWin += cnt * state.quotes[c];
+            }
+          }
+          ticketPoolWin += fieldPoolWin;
+
+          return {
+            matched,
+            hits: matched.length,
+            breakdown,
+            fieldPoolWin,
+            fieldShareWin: fieldPoolWin / def.shareDenom
+          };
+        });
+
+        const ticketShareWin = ticketPoolWin / def.shareDenom;
+        totalPoolWin += ticketPoolWin;
+        totalShareWin += ticketShareWin;
+
+        return {
+          ticketId: ticket.id,
+          systemType: ticket.systemType,
+          shareDenom: def.shareDenom,
+          szMatch,
+          fieldResults,
+          ticketClassCounts,
+          ticketPoolWin,
+          ticketShareWin
+        };
+      });
+
+      const summaryLabel = snapshotTickets.map((t) => t.systemType).join('+');
+
+      return {
+        drawNumber: drawNum,
+        batchId,
+        numbers: [...drawNumbers].sort((a, b) => a - b),
+        superzahl: drawSZ,
+        cost: totalCost,
+        combos: totalCombos,
+        summaryLabel,
+        ticketsSnapshot: snapshotTickets,
+        classCounts: totalClassCounts,
+        totalPoolWin,
+        totalShareWin,
+        ticketResults
+      };
+    }
+
+    // =========================================================================
+    // 5. RENDERING DER GESAMTEN OBERFLÄCHE
+    // =========================================================================
+    function renderAll() {
+      renderHeaderAndKPIs();
+      renderTicketsSection();
+      renderDrawInputSection();
+      renderEvaluationTable();
+      renderHistoryTable();
+    }
+
+    function renderHeaderAndKPIs() {
+      const count = state.tickets.length;
+      const costPerDraw = state.tickets.reduce((sum, t) => sum + SYSTEM_DEFS[t.systemType].price, 0);
+      const combosPerDraw = state.tickets.reduce((sum, t) => sum + SYSTEM_DEFS[t.systemType].combos, 0);
+      const plannedTotalCost = costPerDraw * state.maxDraws;
+
+      // Bisherige Summen aus unveränderlichen Snapshots
+      let spentSoFar = 0;
+      let totalShareWin = 0;
+      let totalPoolWin = 0;
+      state.history.forEach((h) => {
+        spentSoFar += h.cost;
+        totalShareWin += h.totalShareWin;
+        totalPoolWin += h.totalPoolWin;
+      });
+
+      const displayedWin = state.viewMode === 'share' ? totalShareWin : totalPoolWin;
+      const balance = displayedWin - spentSoFar;
+
+      document.getElementById('headerSubtitle').textContent =
+        `${count} aktive${count === 1 ? 'r Schein' : ' Scheine'} × 5,00 € = ${fmtEUR(costPerDraw)} pro Ziehung • Laufzeit: ${state.maxDraws} Ziehungen`;
+
+      document.getElementById('viewModeLabel').textContent =
+        state.viewMode === 'share'
+          ? 'Dein System-Anteil (L: 1/14 • XL: 1/49 • XXL: 1/231 pro 5,00 € Schein)'
+          : '100 % Gesamt-Systemwert (alle Anteile zusammen)';
+
+      document.getElementById('btnModeShare').classList.toggle('active', state.viewMode === 'share');
+      document.getElementById('btnModePool').classList.toggle('active', state.viewMode === 'pool');
+
+      const mixCounts = { L: 0, XL: 0, XXL: 0 };
+      state.tickets.forEach((t) => mixCounts[t.systemType]++);
+      const mixStr = Object.entries(mixCounts)
+        .filter(([, v]) => v > 0)
+        .map(([k, v]) => `${v}× ${k}`)
+        .join(', ');
+
+      document.getElementById('kpiCombos').textContent = `${fmtInt(combosPerDraw)} Reihen`;
+      document.getElementById('kpiCombosSub').textContent = `${count} Scheine aktiv (${mixStr}) • ${fmtEUR(costPerDraw)} / Ziehung`;
+
+      document.getElementById('kpiPlannedLabel').textContent = `Geplanter Einsatz (${state.maxDraws} Ziehungen)`;
+      document.getElementById('kpiPlannedCost').textContent = fmtEUR(plannedTotalCost);
+      document.getElementById('kpiCostPerDraw').textContent = `${count} Scheine × 5,00 € = ${fmtEUR(costPerDraw)} pro Ziehung`;
+
+      document.getElementById('kpiWonLabel').textContent = `Gewinn (${state.history.length} / ${state.maxDraws} Ziehungen)`;
+      document.getElementById('kpiTotalWin').textContent = fmtEUR(displayedWin);
+      document.getElementById('kpiAltWin').textContent =
+        state.viewMode === 'share'
+          ? `100 % Gesamt-Systemwert: ${fmtEUR(totalPoolWin)}`
+          : `Dein System-Anteil: ${fmtEUR(totalShareWin)}`;
+
+      const balEl = document.getElementById('kpiBalance');
+      balEl.textContent = `${balance >= 0 ? '+' : ''}${fmtEUR(balance)}`;
+      balEl.className = `kpi-value ${balance >= 0 ? 'text-green' : 'text-red'}`;
+      document.getElementById('kpiSpentSub').textContent =
+        `Bisheriger Einsatz: ${fmtEUR(spentSoFar)} (${state.history.length} Ziehungen)`;
+    }
+
+    function renderTicketsSection() {
+      const count = state.tickets.length;
+      document.getElementById('ticketsHeading').textContent = `Deine Systemscheine (${count} von max. 8 aktiv)`;
+
+      // Anzahl-Buttons (1 bis 8)
+      const wrap = document.getElementById('countButtonsWrap');
+      wrap.innerHTML = '';
+      for (let i = 1; i <= 8; i++) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `count-btn ${count === i ? 'active' : ''}`;
+        btn.textContent = i;
+        btn.addEventListener('click', () => setTicketCount(i));
+        wrap.appendChild(btn);
+      }
+      document.getElementById('btnCountMinus').disabled = count <= 1;
+      document.getElementById('btnCountPlus').disabled = count >= 8;
+
+      // Prüfen, ob die aktuell ausgewählte Ziehung überhaupt zum aktuellen Schein-Set (batchId) gehört
+      const activeDraw = getSelectedHistoryDraw();
+      const drawMatchesCurrentBatch = activeDraw && activeDraw.batchId === state.currentBatchId;
+
+      const banner = document.getElementById('activeDrawBanner');
+      if (!activeDraw) {
+        banner.textContent = `Noch keine Ziehung ausgewertet – bereit für Ziehung #${state.history.length + 1}`;
+        banner.style.color = 'var(--blue-800)';
+      } else if (drawMatchesCurrentBatch) {
+        banner.textContent = `Markierte Treffer: Ziehung #${activeDraw.drawNumber} (${activeDraw.numbers.map(pad2).join('-')} / SZ ${activeDraw.superzahl})`;
+        banner.style.color = 'var(--emerald-600)';
+      } else {
+        banner.textContent = `Neues Schein-Set aktiv (0 Ziehungen) – bereit für Ziehung #${state.history.length + 1} (alte Ziehungen bleiben im Protokoll geschützt)`;
+        banner.style.color = 'var(--blue-800)';
+      }
+
+      // Gewinne dieses aktuellen Schein-Sets (batchId) berechnen
+      const batchHistory = state.history.filter((h) => h.batchId === state.currentBatchId);
+
+      const grid = document.getElementById('ticketsGrid');
+      grid.innerHTML = '';
+
+      state.tickets.forEach((ticket, idx) => {
+        const def = SYSTEM_DEFS[ticket.systemType];
+
+        // Kumulierter Gewinn dieses Scheins im aktuellen Schein-Set
+        let batchTicketWin = 0;
+        batchHistory.forEach((h) => {
+          const tr = h.ticketResults.find((r) => r.ticketId === ticket.id);
+          if (tr) {
+            batchTicketWin += state.viewMode === 'share' ? tr.ticketShareWin : tr.ticketPoolWin;
+          }
+        });
+
+        // Ergebnis in der aktuell markierten Ziehung (nur falls sie zu diesem Schein-Set gehört)
+        const currentDrawTicketRes = drawMatchesCurrentBatch
+          ? activeDraw.ticketResults.find((r) => r.ticketId === ticket.id)
+          : null;
+        const currentDrawTicketWin = currentDrawTicketRes
+          ? (state.viewMode === 'share' ? currentDrawTicketRes.ticketShareWin : currentDrawTicketRes.ticketPoolWin)
+          : 0;
+
+        const card = document.createElement('div');
+        card.className = `ticket-card ${currentDrawTicketWin > 0 ? 'winner' : ''}`;
+
+        // Top Bar
+        const top = document.createElement('div');
+        top.className = 'ticket-top';
+        top.innerHTML = `
+          <div class="ticket-id-box">
+            <div class="mini-logo">LOTTO<small>6aus49</small></div>
+            <div>
+              <div class="ticket-title">
+                Schein #${ticket.id}
+                <span class="sys-pill">${def.label}</span>
+                ${ticket.isCustom ? '<span class="custom-pill">✏️ Eigener Schein</span>' : ''}
+              </div>
+              <div class="ticket-sub">${def.combos} Reihen • SZ ${ticket.superzahl}</div>
+            </div>
+          </div>
+          <div class="ticket-top-actions">
+            <div style="text-align: right; margin-right: 4px;">
+              <div style="font-weight: 900; font-size: 13px;">${fmtEUR(def.price)}</div>
+              <div style="font-size: 10px; font-weight: 700;">pro Ziehung</div>
+            </div>
+            <button type="button" class="icon-btn" data-action="edit">✏️ Bearbeiten</button>
+            <button type="button" class="icon-btn" data-action="reroll" title="Nur diesen Schein neu würfeln">↻ Neu</button>
+            ${count > 1 ? '<button type="button" class="icon-btn" data-action="remove" title="Schein entfernen">✕</button>' : ''}
+          </div>
+        `;
+
+        top.querySelector('[data-action="edit"]').addEventListener('click', () => openEditorModal(idx));
+        top.querySelector('[data-action="reroll"]').addEventListener('click', () => {
+          state.tickets[idx] = createTicket(ticket.id, ticket.systemType, state.algoMode, false);
+          bumpTicketBatch();
+          renderAll();
+        });
+        const remBtn = top.querySelector('[data-action="remove"]');
+        if (remBtn) {
+          remBtn.addEventListener('click', () => {
+            state.tickets.splice(idx, 1);
+            state.tickets.forEach((t, i) => (t.id = i + 1));
+            bumpTicketBatch();
+            renderAll();
+          });
+        }
+
+        // System-Typ Umschalter
+        const typeBar = document.createElement('div');
+        typeBar.className = 'ticket-type-bar';
+        typeBar.innerHTML = `
+          <div class="type-tabs">
+            <button type="button" class="type-tab ${ticket.systemType === 'L' ? 'active' : ''}" data-sys="L">L (2×6aus8)</button>
+            <button type="button" class="type-tab ${ticket.systemType === 'XL' ? 'active' : ''}" data-sys="XL">XL (4×8 + 1×9)</button>
+            <button type="button" class="type-tab ${ticket.systemType === 'XXL' ? 'active' : ''}" data-sys="XXL">XXL (1×6aus12)</button>
+          </div>
+          <span style="font-weight: 800; color: var(--text-muted);">${def.shareText}</span>
+        `;
+        typeBar.querySelectorAll('.type-tab').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const newSys = btn.getAttribute('data-sys');
+            if (newSys !== ticket.systemType) {
+              state.tickets[idx] = createTicket(ticket.id, newSys, state.algoMode, false);
+              bumpTicketBatch();
+              renderAll();
+            }
+          });
+        });
+
+        // Felder & Zahlen
+        const body = document.createElement('div');
+        body.className = 'ticket-body';
+
+        ticket.fields.forEach((field, fIdx) => {
+          const patterns = detectPatterns(field.numbers);
+          const fRes = currentDrawTicketRes ? currentDrawTicketRes.fieldResults[fIdx] : null;
+          const matchedSet = new Set(fRes ? fRes.matched : []);
+
+          const box = document.createElement('div');
+          box.className = 'block-box';
+
+          const ballsHtml = field.numbers
+            .map((num) => {
+              let cls = 'ball';
+              if (matchedSet.has(num)) cls += ' hit';
+              else if (patterns.consec.has(num)) cls += ' consec';
+              else if (patterns.endingSet.has(num)) cls += ' ending';
+              return `<span class="${cls}">${pad2(num)}</span>`;
+            })
+            .join('');
+
+          let hitHtml = '';
+          if (fRes && fRes.hits >= 2) {
+            const winVal = state.viewMode === 'share' ? fRes.fieldShareWin : fRes.fieldPoolWin;
+            hitHtml = `
+              <div class="block-hit-info">
+                <span>${fRes.hits} Richtige ${currentDrawTicketRes.szMatch ? '+ SZ' : ''}</span>
+                <span class="${winVal > 0 ? 'text-green' : ''}">${winVal > 0 ? '+' + fmtEUR(winVal) : '—'}</span>
+              </div>
+            `;
+          }
+
+          box.innerHTML = `
+            <div class="block-label">
+              <span>${field.name}</span>
+              <span>${field.size} Zahlen</span>
+            </div>
+            <div class="balls-row">${ballsHtml}</div>
+            ${hitHtml}
+          `;
+          body.appendChild(box);
+        });
+
+        // Superzahl-Zeile
+        const szHit = currentDrawTicketRes && currentDrawTicketRes.szMatch;
+        const szRow = document.createElement('div');
+        szRow.className = 'sz-row';
+        szRow.innerHTML = `
+          <span>Identische Superzahl (Klick zum Ändern):</span>
+          <button type="button" class="sz-ball ${szHit ? 'hit' : ''}" title="Superzahl wechseln">${ticket.superzahl}</button>
+        `;
+        szRow.querySelector('.sz-ball').addEventListener('click', () => {
+          state.tickets[idx].superzahl = (state.tickets[idx].superzahl + 1) % 10;
+          bumpTicketBatch();
+          renderAll();
+        });
+        body.appendChild(szRow);
+
+        // Footer
+        const footer = document.createElement('div');
+        footer.className = 'ticket-footer';
+        footer.innerHTML = `
+          <span>Schein-Set (${batchHistory.length} Zieh.): <strong style="color: var(--yellow-400);">${fmtEUR(batchTicketWin)}</strong></span>
+          <span>${
+            currentDrawTicketRes
+              ? `<strong style="color: ${currentDrawTicketWin > 0 ? '#34d399' : '#94a3b8'};">Ziehung #${activeDraw.drawNumber}: ${
+                  currentDrawTicketWin > 0 ? '+' + fmtEUR(currentDrawTicketWin) : '0,00 €'
+                }</strong>`
+              : '<span style="color: #94a3b8;">Bereit ab nächster Ziehung</span>'
+          }</span>
+        `;
+
+        card.appendChild(top);
+        card.appendChild(typeBar);
+        card.appendChild(body);
+        card.appendChild(footer);
+        grid.appendChild(card);
+      });
+    }
+
+    function renderDrawInputSection() {
+      const nextNum = state.history.length + 1;
+      const remaining = Math.max(0, state.maxDraws - state.history.length);
+      const isComplete = state.drawInputNumbers.length === 6 && state.drawInputSZ !== null;
+
+      document.getElementById('nextDrawBadge').textContent = `Ziehung ${Math.min(nextNum, state.maxDraws)} / ${state.maxDraws}`;
+      document.getElementById('selectedCountLabel').textContent =
+        `Gewählte Ziehung (${state.drawInputNumbers.length}/6 Zahlen + Superzahl):`;
+
+      const evalBtn = document.getElementById('btnEvaluateDraw');
+      evalBtn.textContent = `+ Ziehung #${Math.min(nextNum, state.maxDraws)} jetzt auswerten`;
+      evalBtn.disabled = !isComplete || state.history.length >= state.maxDraws;
+
+      document.getElementById('btnSimOne').disabled = state.history.length >= state.maxDraws;
+      const simRestBtn = document.getElementById('btnSimRest');
+      simRestBtn.textContent = `⏩ Restliche ${remaining} simulieren`;
+      simRestBtn.disabled = remaining <= 0;
+
+      // Vorschau-Kugeln
+      const prevWrap = document.getElementById('previewBalls');
+      prevWrap.innerHTML = '';
+      for (let i = 0; i < 6; i++) {
+        const val = state.drawInputNumbers[i];
+        const s = document.createElement('span');
+        s.className = `slot-ball ${val ? 'filled' : ''}`;
+        s.textContent = val ? pad2(val) : '?';
+        prevWrap.appendChild(s);
+      }
+      const plus = document.createElement('span');
+      plus.textContent = '+';
+      plus.style.fontWeight = '900';
+      plus.style.color = 'var(--text-muted)';
+      prevWrap.appendChild(plus);
+
+      const szSlot = document.createElement('span');
+      szSlot.className = `slot-ball sz-slot ${state.drawInputSZ !== null ? 'filled' : ''}`;
+      szSlot.textContent = state.drawInputSZ !== null ? state.drawInputSZ : 'SZ';
+      prevWrap.appendChild(szSlot);
+
+      // 1..49 Raster
+      const g49 = document.getElementById('grid49');
+      g49.innerHTML = '';
+      for (let n = 1; n <= 49; n++) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        const isSel = state.drawInputNumbers.includes(n);
+        btn.className = `num-btn ${isSel ? 'selected' : ''}`;
+        btn.textContent = n;
+        btn.addEventListener('click', () => {
+          hideDrawError();
+          if (isSel) {
+            state.drawInputNumbers = state.drawInputNumbers.filter((x) => x !== n);
+          } else {
+            if (state.drawInputNumbers.length >= 6) {
+              showDrawError('Bereits 6 Gewinnzahlen gewählt. Bitte zuerst eine Zahl abwählen.');
+              return;
+            }
+            state.drawInputNumbers = [...state.drawInputNumbers, n].sort((a, b) => a - b);
+          }
+          renderDrawInputSection();
+        });
+        g49.appendChild(btn);
+      }
+
+      // 0..9 Superzahl Raster
+      const gSZ = document.getElementById('gridSZ');
+      gSZ.innerHTML = '';
+      for (let sz = 0; sz <= 9; sz++) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `sz-num-btn ${state.drawInputSZ === sz ? 'selected' : ''}`;
+        btn.textContent = sz;
+        btn.addEventListener('click', () => {
+          hideDrawError();
+          state.drawInputSZ = sz;
+          renderDrawInputSection();
+        });
+        gSZ.appendChild(btn);
+      }
+    }
+
+    function renderEvaluationTable() {
+      const activeDraw = getSelectedHistoryDraw();
+      const totalClassCounts = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0, 8: 0, 9: 0 };
+      const totalClassMoney = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0, 8: 0, 9: 0 };
+      let grandTotalMoney = 0;
+
+      state.history.forEach((draw) => {
+        draw.ticketResults.forEach((tr) => {
+          const factor = state.viewMode === 'share' ? 1 / tr.shareDenom : 1;
+          for (let c = 1; c <= 9; c++) {
+            const cnt = tr.ticketClassCounts[c] || 0;
+            if (cnt > 0) {
+              totalClassCounts[c] += cnt;
+              const money = cnt * state.quotes[c] * factor;
+              totalClassMoney[c] += money;
+              grandTotalMoney += money;
+            }
+          }
+        });
+      });
+
+      document.getElementById('evalTitle').textContent = activeDraw
+        ? `Gewinnauswertung: Ziehung #${activeDraw.drawNumber} (${activeDraw.summaryLabel})`
+        : 'Gewinnauswertung (ab 2 Richtige + Superzahl)';
+
+      document.getElementById('colCurrentDraw').textContent = activeDraw ? `Zieh. #${activeDraw.drawNumber}` : 'Aktuell';
+      document.getElementById('colTotalDraws').textContent = `Gesamt (${state.history.length})`;
+      document.getElementById('colTotalMoney').textContent =
+        state.viewMode === 'share' ? 'Gewinn (Anteil)' : 'Gewinn (100%)';
+
+      const ballsEl = document.getElementById('evalDrawBalls');
+      ballsEl.innerHTML = '';
+      if (activeDraw) {
+        activeDraw.numbers.forEach((n) => {
+          ballsEl.innerHTML += `<span class="ball" style="width:26px;height:26px;background:var(--yellow-400);border-color:var(--amber-500);font-weight:900;font-size:11px;">${pad2(n)}</span>`;
+        });
+        ballsEl.innerHTML += `<span style="font-weight:900;color:var(--text-muted);margin:0 2px;">+</span>`;
+        ballsEl.innerHTML += `<span class="ball" style="width:26px;height:26px;background:var(--red-600);border-color:#991b1b;color:#fff;font-weight:900;font-size:11px;">${activeDraw.superzahl}</span>`;
+      }
+
+      const tbody = document.getElementById('evalTableBody');
+      tbody.innerHTML = '';
+
+      for (let c = 1; c <= 9; c++) {
+        const curHits = activeDraw ? activeDraw.classCounts[c] : 0;
+        const totHits = totalClassCounts[c];
+        const tr = document.createElement('tr');
+        if (curHits > 0) tr.className = 'highlight-row';
+        tr.innerHTML = `
+          <td><strong>Kl. ${c}</strong></td>
+          <td>${CLASS_NAMES[c]} ${c === 9 ? '<span style="background:#fef3c7;color:#92400e;font-size:10px;padding:1px 5px;border-radius:4px;font-weight:800;">Min.</span>' : ''}</td>
+          <td class="text-right">${fmtEUR(state.quotes[c])}</td>
+          <td class="text-right">${curHits > 0 ? `<span class="hit-pill">${fmtInt(curHits)}×</span>` : '<span style="color:#94a3b8;">0×</span>'}</td>
+          <td class="text-right"><strong>${fmtInt(totHits)}×</strong></td>
+          <td class="text-right text-green"><strong>${fmtEUR(totalClassMoney[c])}</strong></td>
+        `;
+        tbody.appendChild(tr);
+      }
+
+      const curDrawMoney = activeDraw
+        ? (state.viewMode === 'share' ? activeDraw.totalShareWin : activeDraw.totalPoolWin)
+        : 0;
+      const totalHitsAllClasses = Object.values(totalClassCounts).reduce((a, b) => a + b, 0);
+
+      document.getElementById('evalTableFoot').innerHTML = `
+        <tr style="background: var(--bg-subtle); font-weight: 900; border-top: 2px solid var(--border);">
+          <td colspan="3">Summe (${state.viewMode === 'share' ? 'Dein System-Anteil' : '100 % Gesamt-Pool'})</td>
+          <td class="text-right text-green">${fmtEUR(curDrawMoney)}</td>
+          <td class="text-right">${fmtInt(totalHitsAllClasses)}×</td>
+          <td class="text-right text-green">${fmtEUR(grandTotalMoney)}</td>
+        </tr>
+      `;
+    }
+
+    function renderHistoryTable() {
+      const total = state.history.length;
+      const checkedCount = state.checkedHistoryDrawNums.size;
+
+      document.getElementById('historyTitle').textContent = `Ziehungs-Protokoll (${total} von ${state.maxDraws} Ziehungen)`;
+      document.getElementById('colHistWin').textContent = state.viewMode === 'share' ? 'Gewinn (Anteil)' : 'Gewinn (100%)';
+
+      document.getElementById('btnSelectAllHistory').disabled = total === 0 || checkedCount === total;
+      document.getElementById('btnDeselectAllHistory').disabled = checkedCount === 0;
+      const delSelBtn = document.getElementById('btnDeleteSelectedHistory');
+      delSelBtn.textContent = `🗑️ Ausgewählte löschen (${checkedCount})`;
+      delSelBtn.disabled = checkedCount === 0;
+
+      const masterChk = document.getElementById('chkMasterHistory');
+      masterChk.disabled = total === 0;
+      masterChk.checked = total > 0 && checkedCount === total;
+
+      const tbody = document.getElementById('historyTableBody');
+      tbody.innerHTML = '';
+
+      if (total === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="9" style="text-align: center; padding: 28px; color: var(--text-muted);">
+              Noch keine Ziehungen protokolliert. Wähle oben in Phase 2 sechs Zahlen + Superzahl aus und klicke auf <strong>„+ Ziehung jetzt auswerten“</strong>.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      [...state.history].reverse().forEach((draw) => {
+        const isSelected = state.selectedHistoryDrawNum === draw.drawNumber;
+        const isChecked = state.checkedHistoryDrawNums.has(draw.drawNumber);
+        const winVal = state.viewMode === 'share' ? draw.totalShareWin : draw.totalPoolWin;
+        const diff = winVal - draw.cost;
+
+        const badges = [];
+        for (let c = 1; c <= 9; c++) {
+          if (draw.classCounts[c] > 0) {
+            badges.push(`<span class="badge-win">${fmtInt(draw.classCounts[c])}× Kl.${c}</span>`);
+          }
+        }
+
+        const ballsHtml = draw.numbers
+          .map((n) => `<span class="ball" style="width:24px;height:24px;font-size:11px;background:#e2e8f0;border:none;font-weight:800;">${pad2(n)}</span>`)
+          .join('');
+
+        const tr = document.createElement('tr');
+        tr.className = `history-row ${isSelected ? 'selected-history-row' : ''}`;
+        tr.innerHTML = `
+          <td onclick="event.stopPropagation();"><input type="checkbox" class="row-chk" ${isChecked ? 'checked' : ''} /></td>
+          <td><strong>#${draw.drawNumber}</strong></td>
+          <td>
+            <div style="display:flex;align-items:center;gap:4px;">
+              ${ballsHtml}
+              <span style="color:#94a3b8;font-weight:800;">+</span>
+              <span class="ball" style="width:24px;height:24px;font-size:11px;background:var(--red-600);color:#fff;border:none;font-weight:900;">${draw.superzahl}</span>
+            </div>
+          </td>
+          <td><span style="font-size:11px;font-weight:700;color:var(--text-muted);">${draw.ticketsSnapshot.length}× (${draw.summaryLabel})</span></td>
+          <td>${badges.length > 0 ? badges.join('') : '<span style="color:#94a3b8;font-size:12px;">Kein Gewinn (unter 2+SZ)</span>'}</td>
+          <td class="text-right">${fmtEUR(draw.cost)}</td>
+          <td class="text-right text-green"><strong>${fmtEUR(winVal)}</strong></td>
+          <td class="text-right ${diff >= 0 ? 'text-green' : 'text-red'}"><strong>${diff >= 0 ? '+' : ''}${fmtEUR(diff)}</strong></td>
+          <td class="text-right" onclick="event.stopPropagation();">
+            <button type="button" class="btn btn-danger btn-sm btn-del-single" title="Diese Ziehung löschen">✕</button>
+          </td>
+        `;
+
+        tr.addEventListener('click', () => {
+          state.selectedHistoryDrawNum = draw.drawNumber;
+          renderTicketsSection();
+          renderEvaluationTable();
+          renderHistoryTable();
+        });
+
+        tr.querySelector('.row-chk').addEventListener('change', (e) => {
+          if (e.target.checked) state.checkedHistoryDrawNums.add(draw.drawNumber);
+          else state.checkedHistoryDrawNums.delete(draw.drawNumber);
+          renderHistoryTable();
+        });
+
+        tr.querySelector('.btn-del-single').addEventListener('click', () => {
+          deleteHistoryDraws([draw.drawNumber]);
+        });
+
+        tbody.appendChild(tr);
+      });
+    }
+
+    function getSelectedHistoryDraw() {
+      if (state.history.length === 0) return null;
+      if (state.selectedHistoryDrawNum !== null) {
+        const found = state.history.find((h) => h.drawNumber === state.selectedHistoryDrawNum);
+        if (found) return found;
+      }
+      return state.history[state.history.length - 1];
+    }
+
+    function deleteHistoryDraws(drawNumbersToDelete) {
+      const delSet = new Set(drawNumbersToDelete);
+      state.history = state.history.filter((h) => !delSet.has(h.drawNumber));
+      // Verbleibende Ziehungen sauber neu durchnummerieren (#1, #2, ...)
+      state.history.forEach((h, idx) => {
+        h.drawNumber = idx + 1;
+      });
+      state.checkedHistoryDrawNums.clear();
+      state.selectedHistoryDrawNum = state.history.length > 0 ? state.history[state.history.length - 1].drawNumber : null;
+      renderAll();
+    }
+
+    // =========================================================================
+    // 6. SCHEIN-ANZAHL, PRESETS & NEUWÜRFELN (OHNE ZIEHUNG AUSZULÖSEN)
+    // =========================================================================
+    function setTicketCount(newCount) {
+      const clamped = Math.max(1, Math.min(8, newCount));
+      if (clamped === state.tickets.length) return;
+      if (clamped < state.tickets.length) {
+        state.tickets = state.tickets.slice(0, clamped);
+      } else {
+        while (state.tickets.length < clamped) {
+          state.tickets.push(createTicket(state.tickets.length + 1, 'XL', state.algoMode, false));
+        }
+      }
+      state.tickets.forEach((t, i) => (t.id = i + 1));
+      bumpTicketBatch();
+      renderAll();
+    }
+
+    function applyPreset(presetCode) {
+      const maps = {
+        '1XXL': ['XXL'],
+        '2XL': ['XL', 'XL'],
+        'MIX3': ['L', 'XL', 'XXL'],
+        'MIX8': ['L', 'L', 'L', 'XL', 'XL', 'XL', 'XXL', 'XXL'],
+        '8L': Array(8).fill('L'),
+        '8XL': Array(8).fill('XL'),
+        '8XXL': Array(8).fill('XXL')
+      };
+      const types = maps[presetCode];
+      if (!types) return;
+      state.tickets = types.map((sys, i) => createTicket(i + 1, sys, state.algoMode, false));
+      bumpTicketBatch();
+      renderAll();
+    }
+
+    function showDrawError(msg) {
+      const el = document.getElementById('drawInputError');
+      el.textContent = msg;
+      el.style.display = 'block';
+    }
+    function hideDrawError() {
+      document.getElementById('drawInputError').style.display = 'none';
+    }
+
+    // =========================================================================
+    // 7. EDITOR FÜR EIGENE SCHEINE & ZAHLEN
+    // =========================================================================
+    function openEditorModal(initialTicketIdx = 0) {
+      state.editorDraftTickets = cloneTicketsSnapshot(state.tickets);
+      state.editorTicketIdx = Math.min(initialTicketIdx, state.editorDraftTickets.length - 1);
+      state.editorFieldIdx = 0;
+      document.getElementById('editorError').style.display = 'none';
+      document.getElementById('modalEditor').classList.add('open');
+      renderEditorModal();
+    }
+
+    function renderEditorModal() {
+      const draft = state.editorDraftTickets[state.editorTicketIdx];
+      const field = draft.fields[state.editorFieldIdx];
+
+      // Schein-Tabs
+      const tTabs = document.getElementById('editorTicketTabs');
+      tTabs.innerHTML = '';
+      state.editorDraftTickets.forEach((t, idx) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = `editor-tab ${idx === state.editorTicketIdx ? 'active' : ''}`;
+        b.textContent = `Schein #${t.id} (${t.systemType})`;
+        b.addEventListener('click', () => {
+          state.editorTicketIdx = idx;
+          state.editorFieldIdx = 0;
+          document.getElementById('editorError').style.display = 'none';
+          renderEditorModal();
+        });
+        tTabs.appendChild(b);
+      });
+
+      // Systemtyp-Tabs
+      document.querySelectorAll('#editorSystemTabs .type-tab').forEach((btn) => {
+        btn.classList.toggle('active', btn.getAttribute('data-sys') === draft.systemType);
+      });
+
+      // Superzahl-Buttons
+      const szWrap = document.getElementById('editorSZButtons');
+      szWrap.innerHTML = '';
+      for (let sz = 0; sz <= 9; sz++) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = `sz-num-btn ${draft.superzahl === sz ? 'selected' : ''}`;
+        b.style.width = '28px';
+        b.style.height = '28px';
+        b.textContent = sz;
+        b.addEventListener('click', () => {
+          draft.superzahl = sz;
+          renderEditorModal();
+        });
+        szWrap.appendChild(b);
+      }
+
+      // Feld-Tabs
+      const fTabs = document.getElementById('editorFieldTabs');
+      fTabs.innerHTML = '';
+      draft.fields.forEach((f, idx) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = `field-tab ${idx === state.editorFieldIdx ? 'active' : ''}`;
+        b.textContent = `${f.name} (${f.numbers.length}/${f.size})`;
+        b.addEventListener('click', () => {
+          state.editorFieldIdx = idx;
+          document.getElementById('editorError').style.display = 'none';
+          renderEditorModal();
+        });
+        fTabs.appendChild(b);
+      });
+
+      document.getElementById('editorFieldStatus').textContent =
+        `${field.name}: ${field.numbers.length} / ${field.size} Zahlen gewählt`;
+      document.getElementById('inputEditorText').value = field.numbers.map(pad2).join(', ');
+
+      // 1..49 Klick-Grid
+      const g49 = document.getElementById('editorGrid49');
+      g49.innerHTML = '';
+      for (let n = 1; n <= 49; n++) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        const isSel = field.numbers.includes(n);
+        btn.className = `num-btn ${isSel ? 'selected' : ''}`;
+        btn.textContent = n;
+        btn.addEventListener('click', () => {
+          document.getElementById('editorError').style.display = 'none';
+          if (isSel) {
+            field.numbers = field.numbers.filter((x) => x !== n);
+          } else {
+            if (field.numbers.length >= field.size) {
+              const err = document.getElementById('editorError');
+              err.textContent = `${field.name} benötigt genau ${field.size} Zahlen. Bitte erst eine Zahl abwählen.`;
+              err.style.display = 'block';
+              return;
+            }
+            field.numbers = [...field.numbers, n].sort((a, b) => a - b);
+          }
+          renderEditorModal();
+        });
+        g49.appendChild(btn);
+      }
+    }
+
+    // =========================================================================
+    // 8. EVENT-LISTENER VERKNÜPFEN
+    // =========================================================================
+    document.getElementById('btnModeShare').addEventListener('click', () => {
+      state.viewMode = 'share';
+      renderAll();
+    });
+    document.getElementById('btnModePool').addEventListener('click', () => {
+      state.viewMode = 'pool';
+      renderAll();
+    });
+
+    document.getElementById('selectAlgo').addEventListener('change', (e) => {
+      state.algoMode = e.target.value;
+    });
+    document.getElementById('chkProtectCustom').addEventListener('change', (e) => {
+      state.protectCustom = e.target.checked;
+    });
+
+    document.getElementById('btnCountMinus').addEventListener('click', () => setTicketCount(state.tickets.length - 1));
+    document.getElementById('btnCountPlus').addEventListener('click', () => setTicketCount(state.tickets.length + 1));
+
+    document.querySelectorAll('.preset-btn').forEach((btn) => {
+      btn.addEventListener('click', () => applyPreset(btn.getAttribute('data-preset')));
+    });
+
+    // Aktive Scheine neu würfeln -> löst NIEMALS eine Ziehung aus!
+    document.getElementById('btnRerollAll').addEventListener('click', () => {
+      state.tickets = state.tickets.map((t) => {
+        if (state.protectCustom && t.isCustom) return t;
+        return createTicket(t.id, t.systemType, state.algoMode, false);
+      });
+      bumpTicketBatch();
+      renderAll();
+    });
+
+    // Komplett-Reset auf 8 XL-Scheine & 0 Ziehungen
+    document.getElementById('btnFullReset').addEventListener('click', () => {
+      state.tickets = Array.from({ length: 8 }, (_, idx) => createTicket(idx + 1, 'XL', state.algoMode, false));
+      state.history = [];
+      state.selectedHistoryDrawNum = null;
+      state.checkedHistoryDrawNums.clear();
+      state.drawInputNumbers = [];
+      state.drawInputSZ = null;
+      state.currentBatchId = 1;
+      hideDrawError();
+      renderAll();
+    });
+
+    // Scheine kopieren
+    document.getElementById('btnCopyTickets').addEventListener('click', () => {
+      const lines = state.tickets.map((t) => {
+        const def = SYSTEM_DEFS[t.systemType];
+        const fLines = t.fields.map((f) => `  ${f.name}: ${f.numbers.map(pad2).join('-')}`).join('\n');
+        return `Schein #${t.id} [${def.label} | SZ ${t.superzahl} | ${def.shareText}]:\n${fLines}`;
+      });
+      navigator.clipboard?.writeText(lines.join('\n\n'));
+      const btn = document.getElementById('btnCopyTickets');
+      const old = btn.textContent;
+      btn.textContent = '✅ Kopiert!';
+      setTimeout(() => (btn.textContent = old), 1800);
+    });
+
+    // Ziehung eingeben: Zurücksetzen leert NUR die Eingabefelder, NICHT das Protokoll!
+    document.getElementById('btnClearDrawInput').addEventListener('click', () => {
+      state.drawInputNumbers = [];
+      state.drawInputSZ = null;
+      document.getElementById('inputDirectDraw').value = '';
+      hideDrawError();
+      renderDrawInputSection();
+    });
+
+    document.getElementById('btnFillRandomDraw').addEventListener('click', () => {
+      hideDrawError();
+      const s = new Set();
+      while (s.size < 6) s.add(Math.floor(Math.random() * 49) + 1);
+      state.drawInputNumbers = Array.from(s).sort((a, b) => a - b);
+      state.drawInputSZ = Math.floor(Math.random() * 10);
+      renderDrawInputSection();
+    });
+
+    document.getElementById('btnParseDirect').addEventListener('click', () => {
+      hideDrawError();
+      const raw = document.getElementById('inputDirectDraw').value;
+      const nums = (raw.match(/\d+/g) || []).map(Number);
+      if (nums.length < 7) {
+        showDrawError('Bitte 6 Gewinnzahlen (1–49) und 1 Superzahl (0–9) eingeben, z.B. 01-07-24-37-38-40 / 0');
+        return;
+      }
+      const main6 = nums.slice(0, 6);
+      const sz = nums[6];
+      if (new Set(main6).size !== 6 || main6.some((n) => n < 1 || n > 49) || sz < 0 || sz > 9) {
+        showDrawError('Ungültige Zahlen: 6 eindeutige Zahlen (1–49) + Superzahl (0–9) erforderlich.');
+        return;
+      }
+      state.drawInputNumbers = [...main6].sort((a, b) => a - b);
+      state.drawInputSZ = sz;
+      renderDrawInputSection();
+    });
+
+    // Explizite Freigabe: "+ Ziehung jetzt auswerten"
+    document.getElementById('btnEvaluateDraw').addEventListener('click', () => {
+      if (state.history.length >= state.maxDraws) return;
+      if (state.drawInputNumbers.length !== 6 || state.drawInputSZ === null) return;
+      const nextNum = state.history.length + 1;
+      const record = evaluateDrawAgainstTickets(
+        state.drawInputNumbers,
+        state.drawInputSZ,
+        nextNum,
+        state.tickets,
+        state.currentBatchId
+      );
+      state.history.push(record);
+      state.selectedHistoryDrawNum = nextNum;
+      renderAll();
+    });
+
+    function simulateDraws(count) {
+      const avail = state.maxDraws - state.history.length;
+      const run = Math.min(count, avail);
+      for (let i = 0; i < run; i++) {
+        const s = new Set();
+        while (s.size < 6) s.add(Math.floor(Math.random() * 49) + 1);
+        const sz = Math.floor(Math.random() * 10);
+        const nextNum = state.history.length + 1;
+        state.history.push(
+          evaluateDrawAgainstTickets(Array.from(s), sz, nextNum, state.tickets, state.currentBatchId)
+        );
+      }
+      if (state.history.length > 0) {
+        state.selectedHistoryDrawNum = state.history[state.history.length - 1].drawNumber;
+      }
+      renderAll();
+    }
+
+    document.getElementById('btnSimOne').addEventListener('click', () => simulateDraws(1));
+    document.getElementById('btnSimRest').addEventListener('click', () => simulateDraws(state.maxDraws - state.history.length));
+
+    // Protokoll Mehrfachauswahl & Löschen
+    document.getElementById('chkMasterHistory').addEventListener('change', (e) => {
+      if (e.target.checked) {
+        state.history.forEach((h) => state.checkedHistoryDrawNums.add(h.drawNumber));
+      } else {
+        state.checkedHistoryDrawNums.clear();
+      }
+      renderHistoryTable();
+    });
+
+    document.getElementById('btnSelectAllHistory').addEventListener('click', () => {
+      state.history.forEach((h) => state.checkedHistoryDrawNums.add(h.drawNumber));
+      renderHistoryTable();
+    });
+
+    document.getElementById('btnDeselectAllHistory').addEventListener('click', () => {
+      state.checkedHistoryDrawNums.clear();
+      renderHistoryTable();
+    });
+
+    document.getElementById('btnDeleteSelectedHistory').addEventListener('click', () => {
+      if (state.checkedHistoryDrawNums.size === 0) return;
+      deleteHistoryDraws(Array.from(state.checkedHistoryDrawNums));
+    });
+
+    // Editor Modal Events
+    document.getElementById('btnOpenEditor').addEventListener('click', () => openEditorModal(0));
+    document.getElementById('btnCloseEditor').addEventListener('click', () => document.getElementById('modalEditor').classList.remove('open'));
+    document.getElementById('btnCancelEditor').addEventListener('click', () => document.getElementById('modalEditor').classList.remove('open'));
+
+    document.querySelectorAll('#editorSystemTabs .type-tab').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const newSys = btn.getAttribute('data-sys');
+        const old = state.editorDraftTickets[state.editorTicketIdx];
+        if (old.systemType !== newSys) {
+          const def = SYSTEM_DEFS[newSys];
+          state.editorDraftTickets[state.editorTicketIdx] = {
+            id: old.id,
+            systemType: newSys,
+            isCustom: true,
+            superzahl: old.superzahl,
+            fields: def.fields.map((f) => ({ name: f.name, size: f.size, numbers: [] }))
+          };
+          state.editorFieldIdx = 0;
+          renderEditorModal();
+        }
+      });
+    });
+
+    document.getElementById('btnEditorClearField').addEventListener('click', () => {
+      state.editorDraftTickets[state.editorTicketIdx].fields[state.editorFieldIdx].numbers = [];
+      renderEditorModal();
+    });
+
+    document.getElementById('btnEditorFillRest').addEventListener('click', () => {
+      const f = state.editorDraftTickets[state.editorTicketIdx].fields[state.editorFieldIdx];
+      const set = new Set(f.numbers);
+      while (set.size < f.size) set.add(Math.floor(Math.random() * 49) + 1);
+      f.numbers = Array.from(set).sort((a, b) => a - b);
+      renderEditorModal();
+    });
+
+    document.getElementById('btnEditorSampleXL').addEventListener('click', () => {
+      state.editorDraftTickets[state.editorTicketIdx] = {
+        id: state.editorDraftTickets[state.editorTicketIdx].id,
+        systemType: 'XL',
+        isCustom: true,
+        superzahl: 4,
+        fields: [
+          { name: 'Feld 1 (6aus8)', size: 8, numbers: [11, 29, 30, 31, 33, 35, 39, 49] },
+          { name: 'Feld 2 (6aus8)', size: 8, numbers: [7, 13, 20, 27, 28, 32, 42, 45] },
+          { name: 'Feld 3 (6aus8)', size: 8, numbers: [12, 19, 26, 30, 35, 38, 42, 49] },
+          { name: 'Feld 4 (6aus8)', size: 8, numbers: [1, 2, 14, 30, 33, 34, 40, 46] },
+          { name: 'Feld 5 (6aus9)', size: 9, numbers: [5, 6, 11, 16, 17, 20, 27, 43, 49] }
+        ]
+      };
+      state.editorFieldIdx = 0;
+      renderEditorModal();
+    });
+
+    document.getElementById('btnEditorApplyText').addEventListener('click', () => {
+      const f = state.editorDraftTickets[state.editorTicketIdx].fields[state.editorFieldIdx];
+      const raw = document.getElementById('inputEditorText').value;
+      const parsed = Array.from(new Set((raw.match(/\d+/g) || []).map(Number).filter((n) => n >= 1 && n <= 49)))
+        .slice(0, f.size)
+        .sort((a, b) => a - b);
+      f.numbers = parsed;
+      renderEditorModal();
+    });
+
+    document.getElementById('btnSaveEditor').addEventListener('click', () => {
+      for (const t of state.editorDraftTickets) {
+        for (const f of t.fields) {
+          if (f.numbers.length !== f.size) {
+            const err = document.getElementById('editorError');
+            err.textContent = `Schein #${t.id} – ${f.name} hat erst ${f.numbers.length} von ${f.size} Zahlen. Bitte vervollständigen oder „Restliche Zahlen auffüllen“ klicken.`;
+            err.style.display = 'block';
+            return;
+          }
+        }
+        t.isCustom = true;
+      }
+      state.tickets = cloneTicketsSnapshot(state.editorDraftTickets);
+      bumpTicketBatch();
+      document.getElementById('modalEditor').classList.remove('open');
+      renderAll();
+    });
+
+    // Gewinntabellen Modal
+    document.getElementById('btnOpenTables').addEventListener('click', () => {
+      const wrap = document.getElementById('tablesModalContent');
+      wrap.innerHTML = [8, 9, 12]
+        .map((sz) => {
+          const rows = [
+            ['6_true', '6 Richtige u. Superzahl'],
+            ['6_false', '6 Richtige'],
+            ['5_true', '5 Richtige u. Superzahl'],
+            ['5_false', '5 Richtige'],
+            ['4_true', '4 Richtige u. Superzahl'],
+            ['4_false', '4 Richtige'],
+            ['3_true', '3 Richtige u. Superzahl'],
+            ['3_false', '3 Richtige'],
+            ['2_true', '2 Richtige u. Superzahl']
+          ];
+          const bodyHtml = rows
+            .map(([key, label]) => {
+              const r = DLTB_TABLES[sz][key] || {};
+              const cells = [1, 2, 3, 4, 5, 6, 7, 8, 9]
+                .map((c) => `<td class="text-right">${r[c] ? `<strong>${r[c]}</strong>` : '—'}</td>`)
+                .join('');
+              return `<tr><td>${label}</td>${cells}</tr>`;
+            })
+            .join('');
+          return `
+            <div>
+              <h4 style="font-size:14px;font-weight:900;margin-bottom:6px;">Vollsystem 6 aus ${sz}</h4>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Trefferbild</th>
+                      <th class="text-right">Kl. 1</th><th class="text-right">Kl. 2</th><th class="text-right">Kl. 3</th>
+                      <th class="text-right">Kl. 4</th><th class="text-right">Kl. 5</th><th class="text-right">Kl. 6</th>
+                      <th class="text-right">Kl. 7</th><th class="text-right">Kl. 8</th><th class="text-right">Kl. 9</th>
+                    </tr>
+                  </thead>
+                  <tbody>${bodyHtml}</tbody>
+                </table>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+      document.getElementById('modalTables').classList.add('open');
+    });
+    document.getElementById('btnCloseTables').addEventListener('click', () => document.getElementById('modalTables').classList.remove('open'));
+
+    // Quoten Modal
+    function renderQuotesInputs() {
+      document.getElementById('inputMaxDraws').value = state.maxDraws;
+      const g = document.getElementById('quotesGrid');
+      g.innerHTML = '';
+      for (let c = 1; c <= 9; c++) {
+        g.innerHTML += `
+          <div class="quote-item">
+            <label>Kl. ${c}: ${CLASS_NAMES[c]}</label>
+            <input type="number" step="0.5" min="0" data-qcls="${c}" value="${state.quotes[c]}" class="text-input" style="font-weight:800;" />
+          </div>
+        `;
+      }
+    }
+    document.getElementById('btnOpenQuotes').addEventListener('click', () => {
+      renderQuotesInputs();
+      document.getElementById('modalQuotes').classList.add('open');
+    });
+    document.getElementById('btnCloseQuotes').addEventListener('click', () => document.getElementById('modalQuotes').classList.remove('open'));
+    document.getElementById('btnResetQuotes').addEventListener('click', () => {
+      state.quotes = { ...DEFAULT_QUOTES };
+      renderQuotesInputs();
+    });
+    document.getElementById('btnSaveQuotes').addEventListener('click', () => {
+      state.maxDraws = Math.max(1, Number(document.getElementById('inputMaxDraws').value) || 104);
+      document.querySelectorAll('#quotesGrid input[data-qcls]').forEach((inp) => {
+        const c = Number(inp.getAttribute('data-qcls'));
+        state.quotes[c] = Math.max(0, Number(inp.value) || 0);
+      });
+      document.getElementById('modalQuotes').classList.remove('open');
+      renderAll();
+    });
+
+    // Stapel-Import Modal
+    document.getElementById('btnOpenBulk').addEventListener('click', () => {
+      document.getElementById('bulkError').style.display = 'none';
+      document.getElementById('modalBulk').classList.add('open');
+    });
+    document.getElementById('btnCloseBulk').addEventListener('click', () => document.getElementById('modalBulk').classList.remove('open'));
+    document.getElementById('btnCancelBulk').addEventListener('click', () => document.getElementById('modalBulk').classList.remove('open'));
+    document.getElementById('btnRunBulk').addEventListener('click', () => {
+      const lines = document
+        .getElementById('textareaBulk')
+        .value.split('\n')
+        .map((l) => l.trim())
+        .filter((l) => l.length > 0);
+      const errEl = document.getElementById('bulkError');
+      errEl.style.display = 'none';
+
+      if (lines.length === 0) {
+        errEl.textContent = 'Bitte mindestens eine Zeile eingeben.';
+        errEl.style.display = 'block';
+        return;
+      }
+
+      const parsed = [];
+      for (let i = 0; i < lines.length; i++) {
+        const nums = (lines[i].match(/\d+/g) || []).map(Number);
+        if (nums.length < 7) {
+          errEl.textContent = `Zeile ${i + 1} ungültig: 6 Zahlen (1–49) + 1 Superzahl (0–9) nötig.`;
+          errEl.style.display = 'block';
+          return;
+        }
+        const main6 = nums.slice(0, 6);
+        const sz = nums[6];
+        if (new Set(main6).size !== 6 || main6.some((n) => n < 1 || n > 49) || sz < 0 || sz > 9) {
+          errEl.textContent = `Zeile ${i + 1} enthält ungültige Lottozahlen.`;
+          errEl.style.display = 'block';
+          return;
+        }
+        parsed.push({ main6, sz });
+      }
+
+      const avail = state.maxDraws - state.history.length;
+      parsed.slice(0, avail).forEach((item) => {
+        const nextNum = state.history.length + 1;
+        state.history.push(
+          evaluateDrawAgainstTickets(item.main6, item.sz, nextNum, state.tickets, state.currentBatchId)
+        );
+      });
+      if (state.history.length > 0) {
+        state.selectedHistoryDrawNum = state.history[state.history.length - 1].drawNumber;
+      }
+      document.getElementById('textareaBulk').value = '';
+      document.getElementById('modalBulk').classList.remove('open');
+      renderAll();
+    });
+
+    // Initiales Rendering beim Laden
+    renderAll();
+  </script>
+</body>
+</html>
